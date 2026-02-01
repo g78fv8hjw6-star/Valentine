@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>T! 💘 Valentine?</title>
+  <style>
+    :root{
+      --bg1:#0b1026;
+      --bg2:#1b0f2d;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.12);
+      --txt: #f8f7ff;
+      --muted: rgba(248,247,255,0.75);
+      --yes1:#ff4d6d;
+      --yes2:#ff8fab;
+      --no1:#5c677d;
+      --no2:#3b4252;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--txt);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 20%, rgba(255,77,109,0.25), transparent 55%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,143,171,0.18), transparent 55%),
+        radial-gradient(1000px 700px at 50% 90%, rgba(155,94,255,0.18), transparent 60%),
+        linear-gradient(120deg, var(--bg1), var(--bg2));
+    }
+
+    /* floating hearts */
+    .hearts{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      opacity:0.9;
+    }
+    .heart{
+      position:absolute;
+      width:18px; height:18px;
+      transform: rotate(45deg);
+      background: rgba(255,77,109,0.35);
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.25));
+      animation: floatUp linear infinite;
+      border-radius: 4px;
+    }
+    .heart:before,.heart:after{
+      content:"";
+      position:absolute;
+      width:18px; height:18px;
+      border-radius: 50%;
+      background: inherit;
+      top:-9px; left:0;
+    }
+    .heart:after{ left:-9px; top:0; }
+    @keyframes floatUp{
+      from{ transform: translateY(120vh) rotate(45deg) scale(var(--s)); opacity:0; }
+      10%{opacity:1}
+      to{ transform: translateY(-20vh) rotate(45deg) scale(var(--s)); opacity:0; }
+    }
+
+    .wrap{
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .card{
+      width:min(740px, 92vw);
+      background: linear-gradient(180deg, var(--card), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+      padding: 26px 22px 20px;
+    }
+
+    .topGlow{
+      position:absolute; inset:-120px -120px auto -120px;
+      height:260px;
+      background: radial-gradient(circle at 50% 50%, rgba(255,77,109,0.22), transparent 60%);
+      pointer-events:none;
+    }
+
+    .title{
+      text-align:center;
+      margin: 14px 10px 6px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.02em;
+      line-height:1.1;
+    }
+    .subtitle{
+      text-align:center;
+      color: var(--muted);
+      margin: 0 10px 18px;
+      font-size: clamp(13px, 1.6vw, 16px);
+    }
+
+    .scene{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 14px;
+      margin: 10px 0 22px;
+      opacity:0.95;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+    }
+    .pill span{
+      font-size: 13px;
+      color: rgba(248,247,255,0.9);
+      white-space: nowrap;
+    }
+    svg{ display:block }
+
+    .buttonsArea{
+      position:relative;
+      height: 92px;
+      margin-top: 8px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap: 18px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 14px 22px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.25);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: translateY(1px) scale(0.99); }
+
+    #yesBtn{
+      background: linear-gradient(135deg, var(--yes1), var(--yes2));
+      color:white;
+    }
+    #yesBtn:hover{ filter: brightness(1.06); transform: translateY(-1px); }
+
+    #noBtn{
+      background: linear-gradient(135deg, var(--no1), var(--no2));
+      color: rgba(255,255,255,0.92);
+      position:absolute; /* so we can move it */
+      left: 56%;
+      top: 18px;
+    }
+    #noBtn:hover{ filter: brightness(1.05); }
+
+    .footerNote{
+      text-align:center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(248,247,255,0.65);
+    }
+
+    /* result modal */
+    .modal{
+      position:fixed; inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+      padding:24px;
+    }
+    .modal.show{ display:grid; }
+    .modalCard{
+      width:min(560px, 94vw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      border:1px solid rgba(255,255,255,0.16);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      text-align:center;
+    }
+    .big{
+      font-size: clamp(22px, 3.2vw, 32px);
+      margin: 4px 0 6px;
+      line-height:1.15;
+    }
+    .small{
+      color: rgba(248,247,255,0.78);
+      margin: 0 0 14px;
+      font-size: 14px;
+    }
+    .ok{
+      background: rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.14);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow:none;
+    }
+    .ok:hover{ filter: brightness(1.08); }
+
+    /* mobile friendliness */
+    @media (max-width: 440px){
+      #noBtn{ left: 54%; }
+      button{ width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="topGlow"></div>
+
+      <div class="title">T! Would you be my valentine’s? 💘</div>
+      <div class="subtitle">(14 Feb 2026 — Manhattan ⇄ Paris — all day)</div>
+
+      <div class="scene" aria-hidden="true">
+        <div class="pill">
+          <!-- NYC skyline (simple) -->
+          <svg width="46" height="22" viewBox="0 0 92 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path opacity="0.95" d="M6 38V18h10v6h6V12h10v10h6V6h10v18h6V14h10v24H6Z" fill="rgba(255,255,255,0.85)"/>
+            <path d="M6 38h80" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span>Manhattan</span>
+        </div>
+
+        <div class="pill">
+          <span>❤️</span>
+          <span>↔</span>
+          <span>❤️</span>
+        </div>
+
+        <div class="pill">
+          <!-- Eiffel silhouette (simple) -->
+          <svg width="34" height="22" viewBox="0 0 68 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M34 4l6 10h-3l5 10h-3l7 14H22l7-14h-3l5-10h-3l6-10Z" fill="rgba(255,255,255,0.85)"/>
+            <path d="M18 38h32" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span>Paris</span>
+        </div>
+      </div>
+
+      <div class="buttonsArea" id="buttonsArea">
+        <button id="yesBtn">YES 💖</button>
+        <button id="noBtn">NO 🙃</button>
+      </div>
+
+      <div class="footerNote">Hint: the “No” button is shy 😄</div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modalCard">
+      <div class="big">YESS!!! 🎉💞</div>
+      <div class="small">You just made my entire day. I’m so excited for 14 Feb 2026. 🗽❤️🗼</div>
+      <button class="ok" id="okBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Hearts background
+    const heartsWrap = document.getElementById('hearts');
+    const HEART_COUNT = 22;
+    for (let i = 0; i < HEART_COUNT; i++){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const left = Math.random() * 100;
+      const dur = 8 + Math.random() * 10;
+      const delay = Math.random() * 8;
+      const scale = (0.7 + Math.random() * 1.4).toFixed(2);
+      h.style.left = left + 'vw';
+      h.style.animationDuration = dur + 's';
+      h.style.animationDelay = delay + 's';
+      h.style.setProperty('--s', scale);
+      heartsWrap.appendChild(h);
+    }
+
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const area = document.getElementById('buttonsArea');
+    const modal = document.getElementById('modal');
+    const okBtn = document.getElementById('okBtn');
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function moveNoButton(){
+      const areaRect = area.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // Keep within the buttons area
+      const padding = 6;
+      const maxX = areaRect.width - btnRect.width - padding;
+      const maxY = areaRect.height - btnRect.height - padding;
+
+      // Pick a new random spot
+      const x = clamp(Math.random() * maxX, padding, maxX);
+      const y = clamp(Math.random() * maxY, padding, maxY);
+
+      noBtn.style.left = x + 'px';
+      noBtn.style.top  = y + 'px';
+    }
+
+    // Desktop: run away on hover / approach
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('mouseover', moveNoButton);
+
+    // Mobile: run away on touch attempts
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, {passive:false});
+
+    // Also run away if someone tries to click it (just in case)
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // Start position random
+    moveNoButton();
+
+    // YES opens modal
+    yesBtn.addEventListener('click', () => {
+      modal.classList.add('show');
+      // optional: little confetti-ish effect by spawning extra hearts quickly
+      for (let i=0;i<10;i++){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.style.left = (20 + Math.random()*60) + 'vw';
+        h.style.animationDuration = (5 + Math.random()*4) + 's';
+        h.style.animationDelay = '0s';
+        h.style.setProperty('--s', (0.8 + Math.random()*1.6).toFixed(2));
+        heartsWrap.appendChild(h);
+        setTimeout(()=>h.remove(), 7000);
+      }
+    });
+
+    okBtn.addEventListener('click', () => modal.classList.remove('show'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('show');
+    });
+  </script>
+</body>
+</html>
